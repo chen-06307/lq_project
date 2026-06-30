@@ -1,0 +1,18 @@
+[Unit]
+Description=cms2 Spring Boot Backend
+After=network.target mysql.service redis.service
+
+[Service]
+Type=simple
+User=cms2
+WorkingDirectory=/opt/cms2
+EnvironmentFile=/opt/cms2/.env
+ExecStart=/usr/bin/java -jar /opt/cms2/app.jar
+Restart=always
+RestartSec=10
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=cms2
+
+[Install]
+WantedBy=multi-user.target

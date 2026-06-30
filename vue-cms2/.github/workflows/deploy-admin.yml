@@ -1,0 +1,49 @@
+name: Deploy Admin Frontend
+
+on:
+  push:
+    branches: [ main, master ]
+    paths:
+      - 'vue-cms2/**'
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v3
+
+    - name: Setup Node.js
+      uses: actions/setup-node@v3
+      with:
+        node-version: '18'
+
+    - name: Install dependencies
+      run: |
+        cd vue-cms2
+        npm install
+
+    - name: Build
+      run: |
+        cd vue-cms2
+        npm run build
+
+    - name: Deploy to server
+      uses: appleboy/scp-action@master
+      with:
+        host: ${{ secrets.SERVER_HOST }}
+        username: ${{ secrets.SERVER_USERNAME }}
+        password: ${{ secrets.SERVER_PASSWORD }}
+        source: "vue-cms2/dist/*"
+        target: "/var/www/admin"
+        strip_components: 2
+
+    - name: Reload Nginx
+      uses: appleboy/ssh-action@master
+      with:
+        host: ${{ secrets.SERVER_HOST }}
+        username: ${{ secrets.SERVER_USERNAME }}
+        password: ${{ secrets.SERVER_PASSWORD }}
+        script: |
+          systemctl reload nginx
